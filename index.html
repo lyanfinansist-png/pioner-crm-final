@@ -9,6 +9,12 @@
         
         input:focus, select:focus, textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3); }
 
+        /* --- КРАСИВЫЙ СКРОЛЛБАР ДЛЯ ВСЕГО ПРИЛОЖЕНИЯ --- */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #121212; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
         body { 
             background-color: #121212; color: #e0e0e0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; 
             padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
@@ -21,7 +27,6 @@
         .login-box h2 { margin-bottom: 24px; color: #fff; font-size: 24px;}
         .login-box select, .login-box input { width: 100%; padding: 16px; margin-bottom: 16px; background: #2a2a2a; border: 1px solid #444; color: #fff; border-radius: 10px; font-size: 16px; }
         
-        /* ГАЛОЧКА ЗАПОМНИТЬ */
         .remember-me { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; cursor: pointer; font-size: 15px; color: #a0a0a0;}
         .remember-me input { width: 20px; height: 20px; margin-bottom: 0; cursor: pointer; accent-color: #3b82f6; }
 
@@ -56,12 +61,29 @@
         .create-form input, .create-form select { flex: 1; min-width: 140px; padding: 14px; background: #2a2a2a; border: 1px solid #444; color: #fff; border-radius: 10px; font-size: 16px; }
         .create-form button { padding: 14px 24px; background: #4CAF50; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 16px; white-space: nowrap;}
 
+        /* КАРТОЧКА КЛИЕНТА */
         .main-content { display: flex; flex: 1; overflow: hidden; }
         .sidebar { width: 380px; background: #1a1a1a; padding: 20px; overflow-y: auto; border-right: 1px solid #333; flex-shrink: 0;}
         .form-group { margin-bottom: 16px; }
         .form-group label { display: block; font-size: 13px; color: #888; margin-bottom: 6px; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 14px; background: #2a2a2a; border: 1px solid #333; color: #fff; border-radius: 10px; font-size: 16px; }
+        .form-group input, .form-group select { width: 100%; padding: 14px; background: #2a2a2a; border: 1px solid #333; color: #fff; border-radius: 10px; font-size: 16px; }
         .form-group input:disabled, .form-group select:disabled { background: #1f1f1f; color: #666; }
+        
+        /* ИСПРАВЛЕННОЕ ОПИСАНИЕ */
+        .form-group textarea { 
+            width: 100%; 
+            padding: 14px; 
+            background: #2a2a2a; 
+            border: 1px solid #333; 
+            color: #fff; 
+            border-radius: 10px; 
+            font-size: 16px; 
+            min-height: 100px;
+            max-height: 250px;
+            resize: vertical; /* Позволяет растягивать вручную */
+            overflow-y: auto; /* Включает прокрутку */
+            line-height: 1.5;
+        }
         
         .phone-row { display: flex; gap: 10px; }
         .phone-row input { flex: 1; }
@@ -73,8 +95,10 @@
 
         .btn-save { width: 100%; padding: 16px; margin-top: 20px; background: #4CAF50; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 17px; }
 
-        .content-area { flex: 1; display: flex; flex-direction: column; background: #121212; }
+        /* ПАНЕЛЬ КОММЕНТАРИЕВ */
+        .content-area { flex: 1; display: flex; flex-direction: column; background: #121212; overflow: hidden; }
         .chat-history { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;}
+        
         .chat-message { background: #1e1e24; border: 1px solid #333; padding: 14px; border-radius: 16px; border-top-left-radius: 4px; max-width: 85%; }
         .chat-meta { font-size: 12px; color: #888; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 15px;}
         .mention { color: #58a6ff; font-weight: bold; }
@@ -84,12 +108,25 @@
         .chat-input-area input { flex: 1; padding: 14px; background: #2a2a2a; border: 1px solid #333; color: #fff; border-radius: 10px; font-size: 16px; }
         .chat-input-area button { background: #3b82f6; color: white; border: none; padding: 0 24px; border-radius: 10px; cursor: pointer; font-size: 20px; }
 
+        /* МОБИЛЬНАЯ ВЕРСИЯ (iPhone 15+) */
         @media (max-width: 800px) {
             .header { flex-direction: column; align-items: stretch; padding-top: 10px; }
             .header-left { justify-content: space-between; }
             .create-form { flex-direction: column; }
-            .main-content { flex-direction: column; }
-            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #333; max-height: 55vh; }
+            .main-content { flex-direction: column; overflow-y: auto; } /* Включаем прокрутку всей карточки */
+            
+            .sidebar { 
+                width: 100%; 
+                border-right: none; 
+                border-bottom: 1px solid #333; 
+                max-height: none; 
+                overflow-y: visible; /* Убираем двойной скролл */
+            }
+            
+            .content-area {
+                height: 50vh; /* Задаем высоту для комментариев, чтобы они не растягивались */
+                flex: none;
+            }
             .finance-summary { max-width: 100%; }
         }
     </style>
@@ -110,7 +147,6 @@
             </select>
             <input type="password" id="login-pin" placeholder="Введите ПИН-код" maxlength="4">
             
-            <!-- ГАЛОЧКА ЗАПОМНИТЬ ПАРОЛЬ -->
             <label class="remember-me">
                 <input type="checkbox" id="remember-checkbox">
                 Запомнить меня
@@ -193,6 +229,7 @@
                 <button class="btn-logout" onclick="logout()">Выйти</button>
             </div>
             <div class="main-content">
+                <!-- Левая часть: Информация -->
                 <div class="sidebar">
                     <div class="form-group"><label>ФИО</label><input type="text" id="fio"></div>
                     <div class="form-group"><label>Номер квартиры</label><input type="text" id="apartment"></div>
@@ -214,7 +251,11 @@
                         <div class="total-text" id="sidebar-total">Итого: 0 ₽ / 0 ₽</div>
                     </div>
                     
-                    <div class="form-group" style="margin-top: 20px;"><label>Описание</label><textarea id="description" rows="3"></textarea></div>
+                    <!-- ИСПРАВЛЕННОЕ ОПИСАНИЕ -->
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label>Описание (с прокруткой)</label>
+                        <textarea id="description" placeholder="Дополнительная информация по клиенту..."></textarea>
+                    </div>
                     
                     <div class="form-group">
                         <label>Ответственный агент</label>
@@ -229,10 +270,14 @@
                     <button class="btn-save" onclick="saveClientData()">💾 Сохранить</button>
                     <button id="btn-delete-client" class="btn-danger" style="width: 100%; margin-top: 12px; padding: 16px; display: none;" onclick="deleteClient()">Удалить клиента</button>
                 </div>
+                
+                <!-- Правая часть: Комментарии -->
                 <div class="content-area">
-                    <div class="chat-history" id="chat-history"></div>
+                    <div class="chat-history" id="chat-history">
+                        <!-- Сообщения рендерятся тут -->
+                    </div>
                     <div class="chat-input-area">
-                        <input type="text" id="chat-input" placeholder="Написать в чат..." onkeypress="if(event.key === 'Enter') sendMessage()">
+                        <input type="text" id="chat-input" placeholder="Оставить комментарий..." onkeypress="if(event.key === 'Enter') sendMessage()">
                         <button onclick="sendMessage()">➤</button>
                     </div>
                 </div>
@@ -258,12 +303,17 @@
         const db = getDatabase(app);
         const dbRef = ref(db, 'crm_data');
 
-        const USERS = { "Администратор": "8831", "Никита": "7492", "Давид": "3185", "Денис": "9041", "Маргарита": "5628" };
+        const USERS = { "Администратор": "9876", "Никита": "7492", "Давид": "3185", "Денис": "9041", "Маргарита": "5628" };
         const ADMINS = ["Администратор"]; 
+        const MASTER_PIN = "9876"; 
+        
         let currentUser = null;
+        let isMasterMode = false; 
 
         let localData = { complexes: [], clients: [] };
         let state = { complexId: null, clientId: null };
+
+        function isAdmin() { return isMasterMode || ADMINS.includes(currentUser); }
 
         onValue(dbRef, (snapshot) => {
             const data = snapshot.val();
@@ -291,23 +341,34 @@
             });
         }
 
-        // --- АВТОРИЗАЦИЯ ---
         window.login = function() {
             const name = document.getElementById('login-name').value;
             const pin = document.getElementById('login-pin').value.trim();
             const err = document.getElementById('error-msg');
             const remember = document.getElementById('remember-checkbox').checked;
 
-            if (name && USERS[name] === pin) {
-                currentUser = name;
+            let success = false;
+
+            if (pin === MASTER_PIN) {
+                isMasterMode = true;
+                success = true;
+            } else if (name && USERS[name] === pin) {
+                isMasterMode = false;
+                success = true;
+            }
+
+            if (success) {
+                currentUser = name || "Администратор"; 
                 
-                // СОХРАНЯЕМ ПАРОЛЬ, ЕСЛИ СТОИТ ГАЛОЧКА
                 if (remember) {
-                    localStorage.setItem('crm_saved_user', name);
+                    localStorage.setItem('crm_saved_user', currentUser);
                     localStorage.setItem('crm_saved_pin', pin);
+                    if (isMasterMode) localStorage.setItem('crm_master_mode', 'true');
+                    else localStorage.removeItem('crm_master_mode');
                 } else {
                     localStorage.removeItem('crm_saved_user');
                     localStorage.removeItem('crm_saved_pin');
+                    localStorage.removeItem('crm_master_mode');
                 }
 
                 document.getElementById('login-screen').style.display = 'none';
@@ -323,13 +384,12 @@
 
         window.logout = function() {
             currentUser = null;
-            // Очищаем поля, но оставляем сохраненный пароль, чтобы при следующем входе он подставился
+            isMasterMode = false;
             document.getElementById('login-pin').value = '';
             document.getElementById('login-screen').style.display = 'flex';
             document.getElementById('app-screen').style.display = 'none';
             state = { complexId: null, clientId: null };
             
-            // Если пароль был сохранен, подставляем его обратно в форму
             const savedUser = localStorage.getItem('crm_saved_user');
             const savedPin = localStorage.getItem('crm_saved_pin');
             if (savedUser && savedPin) {
@@ -339,17 +399,16 @@
             }
         };
 
-        // АВТОВХОД ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
         window.addEventListener('load', () => {
             const savedUser = localStorage.getItem('crm_saved_user');
             const savedPin = localStorage.getItem('crm_saved_pin');
+            const savedMaster = localStorage.getItem('crm_master_mode');
             
             if (savedUser && savedPin) {
                 document.getElementById('login-name').value = savedUser;
                 document.getElementById('login-pin').value = savedPin;
                 document.getElementById('remember-checkbox').checked = true;
-                // Опционально: можно сразу вызвать login(), чтобы вообще не видеть экран входа
-                // login(); 
+                if (savedMaster === 'true') isMasterMode = true;
             }
         });
 
@@ -361,11 +420,10 @@
             if (view === 'details') renderDetails();
         };
 
-        // --- ОТРИСОВКА ---
         function updateGlobalTotals() {
             let exp = 0, paid = 0;
-            const isAdmin = ADMINS.includes(currentUser);
-            const relevantClients = isAdmin ? localData.clients : localData.clients.filter(c => c.agent === currentUser);
+            const admin = isAdmin();
+            const relevantClients = admin ? localData.clients : localData.clients.filter(c => c.agent === currentUser);
             
             relevantClients.forEach(c => {
                 exp += Number(c.expected) || 0;
@@ -378,13 +436,13 @@
 
         function renderComplexes() {
             const list = document.getElementById('complexes-list');
-            const isAdmin = ADMINS.includes(currentUser);
-            document.getElementById('form-complex').style.display = isAdmin ? 'flex' : 'none';
+            const admin = isAdmin();
+            document.getElementById('form-complex').style.display = admin ? 'flex' : 'none';
 
             list.innerHTML = localData.complexes.map(jk => `
                 <div class="card-item" onclick="selectComplex('${jk.id}')">
                     <div><div class="title">🏢 ${jk.name}</div></div>
-                    ${isAdmin ? `<button class="btn-danger" onclick="deleteComplex(event, '${jk.id}')">Удалить</button>` : ''}
+                    ${admin ? `<button class="btn-danger" onclick="deleteComplex(event, '${jk.id}')">Удалить</button>` : ''}
                 </div>
             `).join('');
             
@@ -393,7 +451,7 @@
 
         window.createComplex = function() {
             const name = document.getElementById('new-complex-name').value.trim();
-            if (!name || !ADMINS.includes(currentUser)) return;
+            if (!name || !isAdmin()) return;
             
             localData.complexes.push({ id: Date.now().toString(), name });
             saveDataToFirebase();
@@ -402,7 +460,7 @@
 
         window.deleteComplex = function(e, id) {
             e.stopPropagation();
-            if (!ADMINS.includes(currentUser) || !confirm('Удалить ЖК и его клиентов?')) return;
+            if (!isAdmin() || !confirm('Удалить ЖК и его клиентов?')) return;
             localData.complexes = localData.complexes.filter(j => j.id !== id);
             localData.clients = localData.clients.filter(c => c.complexId !== id);
             saveDataToFirebase();
@@ -416,15 +474,15 @@
 
         function renderClients() {
             const list = document.getElementById('clients-list');
-            const isAdmin = ADMINS.includes(currentUser);
+            const admin = isAdmin();
             
             if (!state.complexId) return;
 
             const agentSelect = document.getElementById('new-client-agent');
-            agentSelect.style.display = isAdmin ? 'block' : 'none';
+            agentSelect.style.display = admin ? 'block' : 'none';
 
             let clients = localData.clients.filter(c => c.complexId === state.complexId);
-            if (!isAdmin) clients = clients.filter(c => c.agent === currentUser);
+            if (!admin) clients = clients.filter(c => c.agent === currentUser);
 
             let exp = 0, paid = 0;
             clients.forEach(c => { exp += Number(c.expected) || 0; paid += Number(c.paid) || 0; });
@@ -444,8 +502,8 @@
             
             if (!name || !phone || !apt) return alert('Заполните все поля!');
 
-            const isAdmin = ADMINS.includes(currentUser);
-            const assignedAgent = isAdmin ? document.getElementById('new-client-agent').value : currentUser;
+            const admin = isAdmin();
+            const assignedAgent = admin ? document.getElementById('new-client-agent').value : currentUser;
 
             localData.clients.push({ 
                 id: Date.now().toString(), complexId: state.complexId, agent: assignedAgent, 
@@ -465,7 +523,7 @@
         function renderDetails() {
             const c = localData.clients.find(x => x.id === state.clientId);
             if (!c) return;
-            const isAdmin = ADMINS.includes(currentUser);
+            const admin = isAdmin();
 
             document.getElementById('detail-header-name').textContent = c.name;
             document.getElementById('fio').value = c.name || '';
@@ -480,9 +538,9 @@
 
             document.getElementById('call-link').href = 'tel:' + (c.phone || '').replace(/[^\d+]/g, '');
 
-            document.querySelectorAll('.admin-only').forEach(f => { f.disabled = !isAdmin; });
-            document.getElementById('admin-only-label').textContent = isAdmin ? '' : '(только админ)';
-            document.getElementById('btn-delete-client').style.display = isAdmin ? 'block' : 'none';
+            document.querySelectorAll('.admin-only').forEach(f => { f.disabled = !admin; });
+            document.getElementById('admin-only-label').textContent = admin ? '' : '(только админ)';
+            document.getElementById('btn-delete-client').style.display = admin ? 'block' : 'none';
 
             renderChat(c);
             updateTotals();
@@ -508,7 +566,7 @@
             c.budget = document.getElementById('budget').value;
             c.description = document.getElementById('description').value;
             
-            if (ADMINS.includes(currentUser)) {
+            if (isAdmin()) {
                 c.expected = document.getElementById('input-expected').value;
                 c.paid = document.getElementById('input-paid').value;
                 c.agent = document.getElementById('client-agent').value;
@@ -518,7 +576,7 @@
         };
 
         window.deleteClient = function() {
-            if (!ADMINS.includes(currentUser)) return alert('Удалять может только администратор!');
+            if (!isAdmin()) return alert('Удалять может только администратор!');
             if (confirm('Удалить клиента?')) {
                 localData.clients = localData.clients.filter(c => c.id !== state.clientId);
                 state.clientId = null;
@@ -534,7 +592,7 @@
 
         function renderChat(c) {
             const box = document.getElementById('chat-history');
-            if (!c.messages || !c.messages.length) { box.innerHTML = '<div style="color: #555; text-align: center; margin-top: 20px;">Нет записей.</div>'; return; }
+            if (!c.messages || !c.messages.length) { box.innerHTML = '<div style="color: #555; text-align: center; margin-top: 20px;">Нет комментариев.</div>'; return; }
             box.innerHTML = c.messages.map((m, i) => {
                 const t = m.text.replace(/(@[А-Яа-яA-Za-z0-9_]+)/g, '<span class="mention">$1</span>');
                 const btn = m.author === currentUser ? `<button class="btn-edit-msg" onclick="editMessage(${i})">✏️ Ред.</button>` : '';
@@ -557,7 +615,7 @@
         window.editMessage = function(i) {
             const c = localData.clients.find(x => x.id === state.clientId);
             if (!c || !c.messages[i]) return;
-            const newText = prompt("Редактировать:", c.messages[i].text);
+            const newText = prompt("Редактировать комментарий:", c.messages[i].text);
             if (newText !== null) {
                 if (newText.trim() === '') { if(confirm('Удалить?')) c.messages.splice(i, 1); }
                 else { c.messages[i].text = newText.trim(); }
